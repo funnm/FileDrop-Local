@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FileDrop Local</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3498db">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Video Player Modal -->
+    <div id="video-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modal-title"></h2>
+            <video id="video-player" controls>
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </div>
+
+    <!-- Text Preview Modal -->
+    <div id="text-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-text-modal">&times;</span>
+            <h2 id="text-modal-title"></h2>
+            <pre id="text-content"></pre>
+        </div>
+    </div>
+
+    <!-- Gallery Modal -->
+    <div id="gallery-modal" class="modal hidden">
+        <div class="modal-content gallery-content">
+            <span class="close-gallery">&times;</span>
+            <div class="gallery-container">
+                <button id="prev-img" class="gallery-nav"><i class="fas fa-chevron-left"></i></button>
+                <img id="gallery-img" src="" alt="Gallery Image">
+                <button id="next-img" class="gallery-nav"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div id="gallery-title" class="gallery-title"></div>
+        </div>
+    </div>
+
+    <!-- Audio Player Modal -->
+    <div id="audio-modal" class="modal hidden">
+        <div class="modal-content audio-content">
+            <span class="close-audio-modal">&times;</span>
+            <div class="audio-player-container">
+                <div class="audio-info">
+                    <i class="fas fa-music fa-3x" style="color:var(--primary-color)"></i>
+                    <h2 id="audio-modal-title"></h2>
+                </div>
+                <audio id="audio-player" controls style="width:100%; margin-top:20px"></audio>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-container" class="container">
+        <div class="hero-image">
+            <img src="hero.svg" alt="FileDrop Illustration">
+        </div>
+        <div class="card">
+            <h1><i class="fas fa-lock"></i> FileDrop Local</h1>
+            <p>Enter password to access files</p>
+            <form id="login-form">
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit">Unlock</button>
+            </form>
+            <p id="login-error" class="error"></p>
+        </div>
+    </div>
+
+    <div id="main-container" class="container hidden">
+        <header>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+                <h1><i class="fas fa-folder-open"></i> FileDrop Local</h1>
+                <div id="disk-info" class="disk-info">
+                    <div class="disk-bar"><div id="disk-progress" class="disk-progress"></div></div>
+                    <span id="disk-text"></span>
+                </div>
+            </div>
+            <div class="shared-path" id="shared-path"></div>
+            <nav class="breadcrumb" id="breadcrumb"></nav>
+            <div class="controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search" placeholder="Search files...">
+                </div>
+                <div class="layout-toggle">
+                    <button id="list-view-btn" class="secondary-btn active" title="List View"><i class="fas fa-list"></i></button>
+                    <button id="grid-view-btn" class="secondary-btn" title="Grid View"><i class="fas fa-th-large"></i></button>
+                </div>
+                <div class="action-btns">
+                    <button id="qr-btn" class="secondary-btn" title="Show QR Code"><i class="fas fa-qrcode"></i></button>
+                    <button id="network-btn" class="secondary-btn" title="Scan Network"><i class="fas fa-network-wired"></i></button>
+                    <button id="drives-btn" class="secondary-btn" title="Drives"><i class="fas fa-hdd"></i></button>
+                    <button id="mkdir-btn" class="secondary-btn"><i class="fas fa-folder-plus"></i></button>
+                    <label for="file-upload" class="upload-btn">
+                        <i class="fas fa-upload"></i> Upload
+                        <input type="file" id="file-upload" multiple style="display:none">
+                    </label>
+                    <button id="logout-btn" class="secondary-btn"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+            <div id="upload-status" class="upload-status hidden">
+                <div class="status-bar"><div id="upload-progress" class="progress"></div></div>
+                <span id="status-text">Uploading...</span>
+            </div>
+        </header>
+
+        <div class="filters">
+            <button class="filter-btn active" data-type="all">All</button>
+            <button class="filter-btn" data-type="video">Videos</button>
+            <button class="filter-btn" data-type="image">Images</button>
+            <button class="filter-btn" data-type="application">Documents</button>
+        </div>
+
+        <div class="file-list-container">
+            <table class="file-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th class="hide-mobile">Size</th>
+                        <th class="hide-mobile">Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="file-list">
+                    <!-- Files will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- QR Modal -->
+    <div id="qr-modal" class="modal hidden">
+        <div class="modal-content" style="text-align:center; max-width:400px">
+            <span class="close-qr-modal" style="position:absolute; right:20px; top:10px; font-size:30px; cursor:pointer">&times;</span>
+            <h2>Scan to Access</h2>
+            <img id="qr-image" src="" alt="Access QR Code" style="width:100%; margin:20px 0; border:10px solid white; border-radius:10px">
+            <p id="qr-url" style="font-weight:bold; color:var(--primary-color)"></p>
+            <p style="font-size:12px; color:#666; margin-top:10px">Ensure you are on the same WiFi network</p>
+        </div>
+    </div>
+
+    <!-- Network Modal -->
+    <div id="network-modal" class="modal hidden">
+        <div class="modal-content" style="max-width:600px">
+            <span class="close-network-modal" style="position:absolute; right:20px; top:10px; font-size:30px; cursor:pointer">&times;</span>
+            <h2>Devices on Local Network</h2>
+            <div id="network-device-list" style="margin-top:20px; max-height:400px; overflow-y:auto">
+                <p>Scanning network... please wait.</p>
+            </div>
+            <button onclick="scanNetwork()" class="secondary-btn" style="margin-top:20px"><i class="fas fa-sync"></i> Rescan</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
